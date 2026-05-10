@@ -1,0 +1,396 @@
+[
+  {
+    "id": 1,
+    "name": "Register với đủ thông tin hợp lệ",
+    "method": "POST",
+    "endpoint": "/api/auth/register",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "username": "NQB",
+      "email": "23110182@student.hcmute.edu.vn",
+      "password": "NQB123456"
+    },
+    "expected_status": 201,
+    "expected_response": {
+      "success": true,
+      "message": "OTP đã gửi đến email, vui lòng xác minh"
+    },
+    "actual_status": "201",
+    "actual_response": {
+      "success": true,
+      "message": "OTP đã gửi đến email, vui lòng xác minh"
+    }
+  },
+  {
+    "id": 2,
+    "name": "Register thiếu email",
+    "method": "POST",
+    "endpoint": "/api/auth/register",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "username": "NQB",
+      "email": "",
+      "password": "NQB123456"
+    },
+    "expected_status": 400,
+    "expected_response": {
+      "errors": []
+    },
+    "actual_status": "400",
+    "actual_response": {
+      "success": false,
+      "message": "Dữ liệu không hợp lệ",
+      "errors": [
+        {
+          "field": "username",
+          "message": "Username không được để trống"
+        },
+        {
+          "field": "username",
+          "message": "Username phải từ 3 đến 30 ký tự"
+        },
+        {
+          "field": "username",
+          "message": "Username chỉ chứa chữ và số"
+        },
+        {
+          "field": "email",
+          "message": "Email không được để trống"
+        },
+        {
+          "field": "email",
+          "message": "Email không hợp lệ"
+        },
+        {
+          "field": "password",
+          "message": "Mật khẩu không được để trống"
+        },
+        {
+          "field": "password",
+          "message": "Mật khẩu phải tối thiểu 8 ký tự"
+        },
+        {
+          "field": "password",
+          "message": "Mật khẩu phải chứa chữ hoa và số"
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "name": "Register vượt rate limit lần 6",
+    "method": "POST",
+    "endpoint": "/api/auth/register",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "username": "SpamUser",
+      "email": "spam@test.com",
+      "password": "Spam123456"
+    },
+    "expected_status": 429,
+    "expected_response": {
+      "message": "Too many requests"
+    },
+    "actual_status": "429",
+    "actual_response": {
+      "success": false,
+      "message": "Quá nhiều lần đăng ký, vui lòng thử lại sau 15 phút"
+    }
+  },
+  {
+    "id": 4,
+    "name": "Verify OTP đúng",
+    "method": "POST",
+    "endpoint": "/api/auth/verify-otp",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "email": "23110182@student.hcmute.edu.vn",
+      "otp": "267936"
+    },
+    "expected_status": 200,
+    "expected_response": {
+      "success": true,
+      "message": "Xác minh thành công"
+    },
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Tài khoản đã được kích hoạt thành công"
+    }
+  },
+  {
+    "id": 5,
+    "name": "Verify OTP sai 5 lần",
+    "method": "POST",
+    "endpoint": "/api/auth/verify-otp",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "email": "",
+      "otp": "000000"
+    },
+    "expected_status": 429,
+    "expected_response": {
+      "message": "OTP bị khóa"
+    },
+    "actual_status": "429",
+    "actual_response": {
+      "success": false,
+      "message": "Quá nhiều lần gửi OTP, vui lòng thử lại sau 15 phút"
+    }
+  },
+  {
+    "id": 6,
+    "name": "Login tài khoản chưa active",
+    "method": "POST",
+    "endpoint": "/api/auth/login",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "email": "23110182@student.hcmute.edu.vn",
+      "password": "NQB123456"
+    },
+    "expected_status": 403,
+    "expected_response": {
+      "message": "Tài khoản chưa được kích hoạt"
+    },
+    "actual_status": "403",
+    "actual_response": {
+      "success": false,
+      "message": "Tài khoản chưa được kích hoạt"
+    }
+  },
+  {
+    "id": 7,
+    "name": "Login đúng thông tin",
+    "method": "POST",
+    "endpoint": "/api/auth/login",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "email": "23110182@student.hcmute.edu.vn",
+      "password": "NQB123456"
+    },
+    "expected_status": 200,
+    "expected_response": {
+      "success": true,
+      "message": "Đăng nhập thành công"
+    },
+    "expected_cookie": "accessToken / refreshToken",
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Đăng nhập thành công",
+      "data": {
+        "user": {
+          "id": 4,
+          "email": "23110182@student.hcmute.edu.vn",
+          "role": "user"
+        }
+      }
+    }
+  },
+  {
+    "id": 8,
+    "name": "Gọi user profile không có token",
+    "method": "GET",
+    "endpoint": "/api/user/profile",
+    "headers": {},
+    "request_body": {},
+    "expected_status": 401,
+    "expected_response": {
+      "message": "Unauthorized"
+    },
+    "actual_status": "401",
+    "actual_response": {
+      "success": false,
+      "message": "Token không tồn tại, vui lòng đăng nhập"
+    }
+  },
+  {
+    "id": 9,
+    "name": "Gọi admin profile với token user",
+    "method": "GET",
+    "endpoint": "/api/admin/profile",
+    "headers": {
+      "Cookie": "accessToken/refreshToken"
+    },
+    "request_body": {},
+    "expected_status": 403,
+    "expected_response": {
+      "message": "Forbidden"
+    },
+    "actual_status": "403",
+    "actual_response": {
+      "success": false,
+      "message": "Bạn không có quyền truy cập tài nguyên này"
+    }
+  },
+  {
+    "id": 10,
+    "name": "Gọi user profile với token user",
+    "method": "GET",
+    "endpoint": "/api/user/profile",
+    "headers": {
+      "Cookie": "accessToken/refreshToken"
+    },
+    "request_body": {},
+    "expected_status": 200,
+    "expected_response": {
+      "success": true
+    },
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Lấy profile thành công",
+      "data": {
+        "id": 4,
+        "username": "NQB",
+        "email": "23110182@student.hcmute.edu.vn",
+        "phone": "0123456789",
+        "avatarUrl": null,
+        "bio": "Tìm một người bạn",
+        "role": "user",
+        "isActive": 1,
+        "createdAt": "2026-05-10T08:29:48.000Z",
+        "updatedAt": "2026-05-10T08:39:54.000Z"
+      }
+    }
+  },
+  {
+    "id": 11,
+    "name": "Edit profile với token hợp lệ",
+    "method": "PUT",
+    "endpoint": "/api/user/profile",
+    "headers": {
+      "Content-Type": "application/json",
+      "Cookie": "accessToken/refreshToken"
+    },
+    "request_body": {
+      "username": "NQB",
+      "phone": "0123456789",
+      "bio": "Tìm một người bạn"
+    },
+    "expected_status": 200,
+    "expected_response": {
+      "success": true,
+      "message": "Cập nhật thành công"
+    },
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Cập nhật profile thành công",
+      "data": {
+        "id": 4,
+        "username": "NQB",
+        "email": "23110182@student.hcmute.edu.vn",
+        "phone": "0123456789",
+        "avatarUrl": null,
+        "bio": "Tìm một người bạn",
+        "role": "user",
+        "isActive": 1,
+        "createdAt": "2026-05-10T08:29:48.000Z",
+        "updatedAt": "2026-05-10T08:34:41.000Z"
+      }
+    }
+  },
+  {
+    "id": 12,
+    "name": "Forgot password nhận OTP mail",
+    "method": "POST",
+    "endpoint": "/api/auth/forgot-password",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "email": "23110182@student.hcmute.edu.vn"
+    },
+    "expected_status": 200,
+    "expected_response": {
+      "success": true,
+      "message": "OTP đã gửi qua email"
+    },
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Nếu email tồn tại, OTP đặt lại mật khẩu đã được gửi"
+    }
+  },
+  {
+    "id": 13,
+    "name": "Reset password với OTP đúng",
+    "method": "POST",
+    "endpoint": "/api/auth/reset-password",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "request_body": {
+      "email": "23110182@student.hcmute.edu.vn",
+      "otp": "334810",
+      "newPassword": "NQB123456789"
+    },
+    "expected_status": 200,
+    "expected_response": {
+      "success": true,
+      "message": "Đổi mật khẩu thành công"
+    },
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Mật khẩu đã được cập nhật thành công"
+    }
+  },
+  {
+    "id": 14,
+    "name": "Refresh token tạo cookie mới",
+    "method": "POST",
+    "endpoint": "/api/auth/refresh-token",
+    "headers": {
+      "Cookie": ""
+    },
+    "request_body": {},
+    "expected_status": 200,
+    "expected_response": {
+      "success": true,
+      "message": "Refresh token thành công"
+    },
+    "expected_cookie": "new accessToken",
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Token đã được làm mới"
+    }
+  },
+  {
+    "id": 15,
+    "name": "Logout xóa cookie",
+    "method": "POST",
+    "endpoint": "/api/auth/logout",
+    "headers": {
+      "Cookie": "accessToken/refreshToken"
+    },
+    "request_body": {},
+    "expected_status": 200,
+    "expected_response": {
+      "success": true,
+      "message": "Đăng xuất thành công"
+    },
+    "expected_cookie": "cleared",
+    "actual_status": "200",
+    "actual_response": {
+      "success": true,
+      "message": "Đăng xuất thành công"
+    }
+  }
+]
